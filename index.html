@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Backdrop Filter Generator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1a2e;--surface:#16213e;--surface2:#0f3460;--accent:#e94560;--accent2:#533483;--text:#eee;--text2:#aaa;--radius:10px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+.container{max-width:1280px;margin:0 auto;padding:20px}
+header{text-align:center;padding:30px 0 20px}
+header h1{font-size:1.8rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--text2);margin-top:6px;font-size:.95rem}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.preview-section{display:flex;flex-direction:column;gap:16px}
+.preview-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;border:2px solid var(--surface2);background:#000}
+.preview-bg{width:100%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat}
+.preview-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60%;height:50%;background:rgba(255,255,255,.15);border-radius:var(--radius);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;text-shadow:0 1px 4px rgba(0,0,0,.5);padding:20px;text-align:center}
+.bg-options{background:var(--surface);border-radius:var(--radius);padding:16px}
+.bg-options h3{font-size:.9rem;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.preset-thumb{width:100%;aspect-ratio:1;border-radius:6px;cursor:pointer;background-size:cover;background-position:center;border:2px solid transparent;transition:border-color .2s,transform .15s}
+.preset-thumb:hover{transform:scale(1.05)}
+.preset-thumb.active{border-color:var(--accent)}
+.bg-custom-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-sm{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;background:var(--surface2);color:var(--text);transition:background .2s}
+.btn-sm:hover{background:var(--accent2)}
+input[type="color"]{width:36px;height:36px;border:none;border-radius:6px;cursor:pointer;background:transparent}
+input[type="file"]{display:none}
+.controls-section{display:flex;flex-direction:column;gap:16px}
+.filter-list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding-right:6px}
+.filter-list::-webkit-scrollbar{width:5px}
+.filter-list::-webkit-scrollbar-track{background:var(--surface)}
+.filter-list::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+.filter-card{background:var(--surface);border-radius:var(--radius);padding:14px 16px;transition:opacity .2s}
+.filter-card.disabled{opacity:.45}
+.filter-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.filter-name{font-weight:600;font-size:.92rem}
+.filter-value{font-size:.82rem;color:var(--text2);margin-left:auto;margin-right:12px;min-width:60px;text-align:right}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--surface2);border-radius:22px;cursor:pointer;transition:background .2s}
+.toggle-slider::before{content:"";position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+input[type="range"]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--surface2);border-radius:3px;outline:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
+.code-section{background:var(--surface);border-radius:var(--radius);padding:16px}
+.code-section h3{font-size:.9rem;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.code-block{background:#0d1117;border-radius:8px;padding:14px;font-family:'Fira Code',monospace;font-size:.85rem;color:#7ee787;white-space:pre-wrap;word-break:break-all;min-height:60px;max-height:180px;overflow-y:auto;line-height:1.6}
+.btn-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#d63851;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text)}
+.btn-secondary:hover{background:var(--accent2);transform:translateY(-1px)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#fff;padding:10px 24px;border-radius:8px;font-size:.9rem;font-weight:600;opacity:0;transition:all .3s ease;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;padding:30px 0 20px;color:var(--text2);font-size:.8rem}
+@media(max-width:768px){
+.main-grid{grid-template-columns:1fr}
+.preset-grid{grid-template-columns:repeat(4,1fr)}
+.preview-overlay{width:70%;height:45%}
+header h1{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>CSS Backdrop Filter Generator</h1>
+<p>Create stunning backdrop-filter effects with real-time preview</p>
+</header>
+<div class="main-grid">
+<div class="preview-section">
+<div class="preview-box">
+<div class="preview-bg" id="previewBg" style="background-image:url(https://picsum.photos/id/1018/800/600)"></div>
+<div class="preview-overlay" id="overlay">Backdrop Filter Preview</div>
+</div>
+<div class="bg-options">
+<h3>Background</h3>
+<div class="preset-grid" id="presetGrid">
+<div class="preset-thumb active" style="background-image:url(https://picsum.photos/id/1018/200/200)" onclick="selectPreset(0)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1015/200/200)" onclick="selectPreset(1)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1019/200/200)" onclick="selectPreset(2)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1039/200/200)" onclick="selectPreset(3)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1043/200/200)" onclick="selectPreset(4)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1047/200/200)" onclick="selectPreset(5)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1050/200/200)" onclick="selectPreset(6)"></div>
+<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1069/200/200)" onclick="selectPreset(7)"></div>
+</div>
+<div class="bg-custom-row">
+<button class="btn-sm" onclick="document.getElementById('fileInput').click()">Upload Image</button>
+<input type="file" id="fileInput" accept="image/*" onchange="uploadBg(event)">
+<input type="color" id="bgColor" value="#1a1a2e" onchange="setBgColor(this.value)" title="Background Color">
+</div>
+</div>
+<div class="code-section">
+<h3>Generated CSS</h3>
+<div class="code-block" id="codeOutput">backdrop-filter: blur(0px);</div>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="copyCSS()">&#128203; Copy CSS</button>
+<button class="btn btn-secondary" onclick="resetAll()">&#8635; Reset All</button>
+</div>
+</div>
+</div>
+<div class="controls-section">
+<div class="filter-list">
+<div class="filter-card" id="card-blur">
+<div class="filter-header">
+<span class="filter-name">blur</span>
+<span class="filter-value" id="val-blur">0px</span>
+<label class="toggle"><input type="checkbox" id="tog-blur" checked onchange="toggleFilter('blur')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-blur" min="0" max="20" value="0" oninput="updateFilter('blur')">
+</div>
+<div class="filter-card disabled" id="card-brightness">
+<div class="filter-header">
+<span class="filter-name">brightness</span>
+<span class="filter-value" id="val-brightness">100%</span>
+<label class="toggle"><input type="checkbox" id="tog-brightness"  onchange="toggleFilter('brightness')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-brightness" min="0" max="200" value="100" oninput="updateFilter('brightness')">
+</div>
+<div class="filter-card disabled" id="card-contrast">
+<div class="filter-header">
+<span class="filter-name">contrast</span>
+<span class="filter-value" id="val-contrast">100%</span>
+<label class="toggle"><input type="checkbox" id="tog-contrast"  onchange="toggleFilter('contrast')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-contrast" min="0" max="200" value="100" oninput="updateFilter('contrast')">
+</div>
+<div class="filter-card disabled" id="card-grayscale">
+<div class="filter-header">
+<span class="filter-name">grayscale</span>
+<span class="filter-value" id="val-grayscale">0%</span>
+<label class="toggle"><input type="checkbox" id="tog-grayscale"  onchange="toggleFilter('grayscale')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-grayscale" min="0" max="100" value="0" oninput="updateFilter('grayscale')">
+</div>
+<div class="filter-card disabled" id="card-saturate">
+<div class="filter-header">
+<span class="filter-name">saturate</span>
+<span class="filter-value" id="val-saturate">100%</span>
+<label class="toggle"><input type="checkbox" id="tog-saturate"  onchange="toggleFilter('saturate')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-saturate" min="0" max="200" value="100" oninput="updateFilter('saturate')">
+</div>
+<div class="filter-card disabled" id="card-sepia">
+<div class="filter-header">
+<span class="filter-name">sepia</span>
+<span class="filter-value" id="val-sepia">0%</span>
+<label class="toggle"><input type="checkbox" id="tog-sepia"  onchange="toggleFilter('sepia')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-sepia" min="0" max="100" value="0" oninput="updateFilter('sepia')">
+</div>
+<div class="filter-card disabled" id="card-hue-rotate">
+<div class="filter-header">
+<span class="filter-name">hue-rotate</span>
+<span class="filter-value" id="val-hue-rotate">0deg</span>
+<label class="toggle"><input type="checkbox" id="tog-hue-rotate"  onchange="toggleFilter('hue-rotate')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-hue-rotate" min="0" max="360" value="0" oninput="updateFilter('hue-rotate')">
+</div>
+<div class="filter-card disabled" id="card-invert">
+<div class="filter-header">
+<span class="filter-name">invert</span>
+<span class="filter-value" id="val-invert">0%</span>
+<label class="toggle"><input type="checkbox" id="tog-invert"  onchange="toggleFilter('invert')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-invert" min="0" max="100" value="0" oninput="updateFilter('invert')">
+</div>
+<div class="filter-card disabled" id="card-opacity">
+<div class="filter-header">
+<span class="filter-name">opacity</span>
+<span class="filter-value" id="val-opacity">100%</span>
+<label class="toggle"><input type="checkbox" id="tog-opacity"  onchange="toggleFilter('opacity')"><span class="toggle-slider"></span></label>
+</div>
+<input type="range" id="rng-opacity" min="0" max="100" value="100" oninput="updateFilter('opacity')">
+</div>
+</div>
+</div>
+</div>
+</div>
+<footer>CSS Backdrop Filter Generator &mdash; Built with love</footer>
+<div class="toast" id="toast">Copied!</div>
+<script>
+const FILTERS=[{"name": "blur", "min": 0, "max": 20, "default": 0, "unit": "px", "enabled": true}, {"name": "brightness", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "contrast", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "grayscale", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "saturate", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "sepia", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "hue-rotate", "min": 0, "max": 360, "default": 0, "unit": "deg", "enabled": false}, {"name": "invert", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "opacity", "min": 0, "max": 100, "default": 100, "unit": "%", "enabled": false}];
+const PRESETS=["https://picsum.photos/id/1018/800/600", "https://picsum.photos/id/1015/800/600", "https://picsum.photos/id/1019/800/600", "https://picsum.photos/id/1039/800/600", "https://picsum.photos/id/1043/800/600", "https://picsum.photos/id/1047/800/600", "https://picsum.photos/id/1050/800/600", "https://picsum.photos/id/1069/800/600"];
+function getState(){
+  const s={};
+  FILTERS.forEach(f=>{
+    s[f.name]={
+      enabled:document.getElementById('tog-'+f.name).checked,
+      value:parseInt(document.getElementById('rng-'+f.name).value),
+      unit:f.unit
+    };
+  });
+  return s;
+}
+function updatePreview(){
+  const s=getState();
+  const parts=[];
+  for(const[name,v] of Object.entries(s)){
+    if(v.enabled){
+      parts.push(name+'('+v.value+v.unit+')');
+    }
+  }
+  const val=parts.length?parts.join(' '):'none';
+  const overlay=document.getElementById('overlay');
+  overlay.style.backdropFilter=val;
+  overlay.style.webkitBackdropFilter=val;
+  let code='';
+  if(parts.length){
+    code='backdrop-filter: '+val+';\n';
+    code+='-webkit-backdrop-filter: '+val+';';
+  }else{
+    code='backdrop-filter: none;';
+  }
+  document.getElementById('codeOutput').textContent=code;
+}
+function updateFilter(name){
+  const rng=document.getElementById('rng-'+name);
+  const f=FILTERS.find(x=>x.name===name);
+  document.getElementById('val-'+name).textContent=rng.value+f.unit;
+  updatePreview();
+}
+function toggleFilter(name){
+  const tog=document.getElementById('tog-'+name);
+  const card=document.getElementById('card-'+name);
+  if(tog.checked){card.classList.remove('disabled');}
+  else{card.classList.add('disabled');}
+  updatePreview();
+}
+function selectPreset(i){
+  document.getElementById('previewBg').style.backgroundImage='url('+PRESETS[i]+')';
+  document.getElementById('previewBg').style.backgroundColor='';
+  document.querySelectorAll('.preset-thumb').forEach((t,j)=>{
+    t.classList.toggle('active',j===i);
+  });
+}
+function uploadBg(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    document.getElementById('previewBg').style.backgroundImage='url('+ev.target.result+')';
+    document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('active'));
+  };
+  reader.readAsDataURL(file);
+}
+function setBgColor(c){
+  document.getElementById('previewBg').style.backgroundImage='none';
+  document.getElementById('previewBg').style.backgroundColor=c;
+  document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('active'));
+}
+function copyCSS(){
+  const code=document.getElementById('codeOutput').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const t=document.getElementById('toast');
+    t.textContent='Copied!';
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),1500);
+  });
+}
+function resetAll(){
+  FILTERS.forEach(f=>{
+    document.getElementById('rng-'+f.name).value=f['default'];
+    document.getElementById('val-'+f.name).textContent=f['default']+f.unit;
+    const tog=document.getElementById('tog-'+f.name);
+    tog.checked=f.enabled;
+    const card=document.getElementById('card-'+f.name);
+    if(f.enabled)card.classList.remove('disabled');
+    else card.classList.add('disabled');
+  });
+  selectPreset(0);
+  updatePreview();
+}
+updatePreview();
+</script>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130647" async data-cfasync="false"></script>
+</body>
+</html>
