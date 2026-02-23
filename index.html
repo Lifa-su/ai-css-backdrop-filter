@@ -6,280 +6,219 @@
 <title>CSS Backdrop Filter Generator</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#1a1a2e;--surface:#16213e;--surface2:#0f3460;--accent:#e94560;--accent2:#533483;--text:#eee;--text2:#aaa;--radius:10px}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
-.container{max-width:1280px;margin:0 auto;padding:20px}
-header{text-align:center;padding:30px 0 20px}
-header h1{font-size:1.8rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-header p{color:var(--text2);margin-top:6px;font-size:.95rem}
-.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
-.preview-section{display:flex;flex-direction:column;gap:16px}
-.preview-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;border:2px solid var(--surface2);background:#000}
-.preview-bg{width:100%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat}
-.preview-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60%;height:50%;background:rgba(255,255,255,.15);border-radius:var(--radius);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;text-shadow:0 1px 4px rgba(0,0,0,.5);padding:20px;text-align:center}
-.bg-options{background:var(--surface);border-radius:var(--radius);padding:16px}
-.bg-options h3{font-size:.9rem;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
-.preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.preset-thumb{width:100%;aspect-ratio:1;border-radius:6px;cursor:pointer;background-size:cover;background-position:center;border:2px solid transparent;transition:border-color .2s,transform .15s}
-.preset-thumb:hover{transform:scale(1.05)}
-.preset-thumb.active{border-color:var(--accent)}
-.bg-custom-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn-sm{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;background:var(--surface2);color:var(--text);transition:background .2s}
-.btn-sm:hover{background:var(--accent2)}
-input[type="color"]{width:36px;height:36px;border:none;border-radius:6px;cursor:pointer;background:transparent}
-input[type="file"]{display:none}
-.controls-section{display:flex;flex-direction:column;gap:16px}
-.filter-list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding-right:6px}
-.filter-list::-webkit-scrollbar{width:5px}
-.filter-list::-webkit-scrollbar-track{background:var(--surface)}
-.filter-list::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
-.filter-card{background:var(--surface);border-radius:var(--radius);padding:14px 16px;transition:opacity .2s}
-.filter-card.disabled{opacity:.45}
-.filter-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.filter-name{font-weight:600;font-size:.92rem}
-.filter-value{font-size:.82rem;color:var(--text2);margin-left:auto;margin-right:12px;min-width:60px;text-align:right}
-.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
-.toggle input{opacity:0;width:0;height:0}
-.toggle-slider{position:absolute;inset:0;background:var(--surface2);border-radius:22px;cursor:pointer;transition:background .2s}
-.toggle-slider::before{content:"";position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:transform .2s}
-.toggle input:checked+.toggle-slider{background:var(--accent)}
-.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
-input[type="range"]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--surface2);border-radius:3px;outline:none;cursor:pointer}
-input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
-input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
-.code-section{background:var(--surface);border-radius:var(--radius);padding:16px}
-.code-section h3{font-size:.9rem;margin-bottom:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
-.code-block{background:#0d1117;border-radius:8px;padding:14px;font-family:'Fira Code',monospace;font-size:.85rem;color:#7ee787;white-space:pre-wrap;word-break:break-all;min-height:60px;max-height:180px;overflow-y:auto;line-height:1.6}
-.btn-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.btn{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:#d63851;transform:translateY(-1px)}
-.btn-secondary{background:var(--surface2);color:var(--text)}
-.btn-secondary:hover{background:var(--accent2);transform:translateY(-1px)}
-.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#fff;padding:10px 24px;border-radius:8px;font-size:.9rem;font-weight:600;opacity:0;transition:all .3s ease;z-index:999;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-footer{text-align:center;padding:30px 0 20px;color:var(--text2);font-size:.8rem}
-@media(max-width:768px){
-.main-grid{grid-template-columns:1fr}
-.preset-grid{grid-template-columns:repeat(4,1fr)}
-.preview-overlay{width:70%;height:45%}
-header h1{font-size:1.4rem}
-}
+:root{--bg:#0f0f23;--sf:#1a1a2e;--sf2:#16213e;--bd:#2a2a4a;--tx:#e2e2f0;--dm:#8888aa;--ac:#6c63ff;--ac2:#e94560;--r:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.5}
+.hd{text-align:center;padding:2rem 1rem 1.5rem;background:linear-gradient(135deg,var(--sf),var(--sf2));border-bottom:1px solid var(--bd)}
+.hd h1{font-size:1.8rem;background:linear-gradient(135deg,#6c63ff,#e94560);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hd p{color:var(--dm);margin-top:.4rem;font-size:.95rem}
+.mn{max-width:1280px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+@media(max-width:860px){.mn{grid-template-columns:1fr}}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.ch{padding:1rem 1.25rem;border-bottom:1px solid var(--bd);font-weight:600}
+.cb{padding:1.25rem}
+.pv{position:relative;width:100%;aspect-ratio:4/3;border-radius:8px;overflow:hidden}
+.pv-bg{width:100%;height:100%;background:linear-gradient(135deg,#667eea,#764ba2);position:relative}
+.pv-bg::before,.pv-bg::after{content:'';position:absolute;border-radius:50%}
+.pv-bg::before{width:35%;height:45%;top:10%;left:10%;background:#f5af19;opacity:.8}
+.pv-bg::after{width:40%;height:50%;bottom:5%;right:5%;background:linear-gradient(135deg,#f093fb,#f5576c);opacity:.7}
+.pv-c1,.pv-c2,.pv-c3{position:absolute;border-radius:50%}
+.pv-c1{width:22%;height:28%;top:35%;left:40%;background:#43e97b;opacity:.6}
+.pv-c2{width:28%;height:22%;bottom:15%;left:5%;background:#fa709a;opacity:.5;border-radius:20px}
+.pv-c3{width:0;height:0;top:8%;right:12%;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:100px solid #38f9d7;opacity:.6;border-radius:0}
+.ol{position:absolute;inset:15%;border-radius:16px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem;color:#fff;font-weight:600;font-size:1.1rem;text-shadow:0 1px 3px rgba(0,0,0,.3);transition:all .15s}
+.ol small{font-size:.8rem;font-weight:400;opacity:.7}
+.ps{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.ps button{padding:.3rem .7rem;border-radius:6px;border:1px solid var(--bd);background:transparent;color:var(--dm);font-size:.76rem;cursor:pointer;transition:.2s}
+.ps button:hover{border-color:var(--ac);color:var(--ac);background:rgba(108,99,255,.1)}
+.fi{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--bd)}
+.fi:last-child{border-bottom:none}
+.tg{position:relative;width:36px;height:20px;flex-shrink:0}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg .s{position:absolute;inset:0;background:#333;border-radius:20px;cursor:pointer;transition:.2s}
+.tg .s::before{content:'';position:absolute;width:14px;height:14px;left:3px;bottom:3px;background:#888;border-radius:50%;transition:.2s}
+.tg input:checked+.s{background:var(--ac)}
+.tg input:checked+.s::before{transform:translateX(16px);background:#fff}
+.fn{flex:1;min-width:0}
+.fl{font-size:.82rem;font-weight:600;margin-bottom:.2rem;display:flex;justify-content:space-between}
+.fv{font-size:.72rem;color:var(--ac);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:5px;-webkit-appearance:none;appearance:none;background:#2a2a4a;border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ac);cursor:pointer;border:2px solid #fff}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ac);cursor:pointer;border:2px solid #fff}
+input[type=range]:disabled{opacity:.3;cursor:not-allowed}
+.co{background:#0d0d1a;border:1px solid var(--bd);border-radius:8px;padding:1rem;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.78rem;line-height:1.7;color:#a5d6ff;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow-y:auto}
+.br{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+.bt{padding:.5rem 1rem;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s}
+.bt-p{background:var(--ac);color:#fff}
+.bt-p:hover{background:#5a52e0}
+.bt-s{background:transparent;color:var(--dm);border:1px solid var(--bd)}
+.bt-s:hover{border-color:var(--ac);color:var(--ac)}
+.bt-d{background:transparent;color:var(--ac2);border:1px solid rgba(233,69,96,.4)}
+.bt-d:hover{background:rgba(233,69,96,.1)}
+.tt{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ac);color:#fff;padding:.6rem 1.4rem;border-radius:8px;font-size:.82rem;font-weight:600;opacity:0;transition:.3s;z-index:999;pointer-events:none}
+.tt.show{transform:translateX(-50%) translateY(0);opacity:1}
+.ft{text-align:center;padding:2rem 1rem;color:var(--dm);font-size:.78rem;border-top:1px solid var(--bd);margin-top:2rem}
 </style>
 </head>
 <body>
-<div class="container">
-<header>
+<div class="hd">
 <h1>CSS Backdrop Filter Generator</h1>
-<p>Create stunning backdrop-filter effects with real-time preview</p>
-</header>
-<div class="main-grid">
-<div class="preview-section">
-<div class="preview-box">
-<div class="preview-bg" id="previewBg" style="background-image:url(https://picsum.photos/id/1018/800/600)"></div>
-<div class="preview-overlay" id="overlay">Backdrop Filter Preview</div>
+<p>Create stunning frosted glass effects with real-time preview</p>
 </div>
-<div class="bg-options">
-<h3>Background</h3>
-<div class="preset-grid" id="presetGrid">
-<div class="preset-thumb active" style="background-image:url(https://picsum.photos/id/1018/200/200)" onclick="selectPreset(0)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1015/200/200)" onclick="selectPreset(1)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1019/200/200)" onclick="selectPreset(2)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1039/200/200)" onclick="selectPreset(3)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1043/200/200)" onclick="selectPreset(4)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1047/200/200)" onclick="selectPreset(5)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1050/200/200)" onclick="selectPreset(6)"></div>
-<div class="preset-thumb" style="background-image:url(https://picsum.photos/id/1069/200/200)" onclick="selectPreset(7)"></div>
+<div class="mn">
+<div class="left">
+<div class="cd">
+<div class="ch">🎨 Filter Controls</div>
+<div class="cb">
+<div class="ps">
+<button onclick="applyPreset('glass')">Frosted Glass</button>
+<button onclick="applyPreset('blur')">Heavy Blur</button>
+<button onclick="applyPreset('dark')">Dark Overlay</button>
+<button onclick="applyPreset('vintage')">Vintage</button>
+<button onclick="applyPreset('bright')">Bright</button>
 </div>
-<div class="bg-custom-row">
-<button class="btn-sm" onclick="document.getElementById('fileInput').click()">Upload Image</button>
-<input type="file" id="fileInput" accept="image/*" onchange="uploadBg(event)">
-<input type="color" id="bgColor" value="#1a1a2e" onchange="setBgColor(this.value)" title="Background Color">
+<div id="controls"></div>
 </div>
 </div>
-<div class="code-section">
-<h3>Generated CSS</h3>
-<div class="code-block" id="codeOutput">backdrop-filter: blur(0px);</div>
-<div class="btn-row">
-<button class="btn btn-primary" onclick="copyCSS()">&#128203; Copy CSS</button>
-<button class="btn btn-secondary" onclick="resetAll()">&#8635; Reset All</button>
-</div>
-</div>
-</div>
-<div class="controls-section">
-<div class="filter-list">
-<div class="filter-card" id="card-blur">
-<div class="filter-header">
-<span class="filter-name">blur</span>
-<span class="filter-value" id="val-blur">0px</span>
-<label class="toggle"><input type="checkbox" id="tog-blur" checked onchange="toggleFilter('blur')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-blur" min="0" max="20" value="0" oninput="updateFilter('blur')">
-</div>
-<div class="filter-card disabled" id="card-brightness">
-<div class="filter-header">
-<span class="filter-name">brightness</span>
-<span class="filter-value" id="val-brightness">100%</span>
-<label class="toggle"><input type="checkbox" id="tog-brightness"  onchange="toggleFilter('brightness')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-brightness" min="0" max="200" value="100" oninput="updateFilter('brightness')">
-</div>
-<div class="filter-card disabled" id="card-contrast">
-<div class="filter-header">
-<span class="filter-name">contrast</span>
-<span class="filter-value" id="val-contrast">100%</span>
-<label class="toggle"><input type="checkbox" id="tog-contrast"  onchange="toggleFilter('contrast')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-contrast" min="0" max="200" value="100" oninput="updateFilter('contrast')">
-</div>
-<div class="filter-card disabled" id="card-grayscale">
-<div class="filter-header">
-<span class="filter-name">grayscale</span>
-<span class="filter-value" id="val-grayscale">0%</span>
-<label class="toggle"><input type="checkbox" id="tog-grayscale"  onchange="toggleFilter('grayscale')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-grayscale" min="0" max="100" value="0" oninput="updateFilter('grayscale')">
-</div>
-<div class="filter-card disabled" id="card-saturate">
-<div class="filter-header">
-<span class="filter-name">saturate</span>
-<span class="filter-value" id="val-saturate">100%</span>
-<label class="toggle"><input type="checkbox" id="tog-saturate"  onchange="toggleFilter('saturate')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-saturate" min="0" max="200" value="100" oninput="updateFilter('saturate')">
-</div>
-<div class="filter-card disabled" id="card-sepia">
-<div class="filter-header">
-<span class="filter-name">sepia</span>
-<span class="filter-value" id="val-sepia">0%</span>
-<label class="toggle"><input type="checkbox" id="tog-sepia"  onchange="toggleFilter('sepia')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-sepia" min="0" max="100" value="0" oninput="updateFilter('sepia')">
-</div>
-<div class="filter-card disabled" id="card-hue-rotate">
-<div class="filter-header">
-<span class="filter-name">hue-rotate</span>
-<span class="filter-value" id="val-hue-rotate">0deg</span>
-<label class="toggle"><input type="checkbox" id="tog-hue-rotate"  onchange="toggleFilter('hue-rotate')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-hue-rotate" min="0" max="360" value="0" oninput="updateFilter('hue-rotate')">
-</div>
-<div class="filter-card disabled" id="card-invert">
-<div class="filter-header">
-<span class="filter-name">invert</span>
-<span class="filter-value" id="val-invert">0%</span>
-<label class="toggle"><input type="checkbox" id="tog-invert"  onchange="toggleFilter('invert')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-invert" min="0" max="100" value="0" oninput="updateFilter('invert')">
-</div>
-<div class="filter-card disabled" id="card-opacity">
-<div class="filter-header">
-<span class="filter-name">opacity</span>
-<span class="filter-value" id="val-opacity">100%</span>
-<label class="toggle"><input type="checkbox" id="tog-opacity"  onchange="toggleFilter('opacity')"><span class="toggle-slider"></span></label>
-</div>
-<input type="range" id="rng-opacity" min="0" max="100" value="100" oninput="updateFilter('opacity')">
+<div class="cd" style="margin-top:1.5rem">
+<div class="ch">📋 Generated CSS</div>
+<div class="cb">
+<div class="co" id="codeOut"></div>
+<div class="br">
+<button class="bt bt-p" onclick="copyCSS()">📋 Copy CSS</button>
+<button class="bt bt-d" onclick="resetAll()">↺ Reset All</button>
 </div>
 </div>
 </div>
 </div>
+<div class="right">
+<div class="cd">
+<div class="ch">👁 Live Preview</div>
+<div class="cb">
+<div class="pv">
+<div class="pv-bg">
+<div class="pv-c1"></div>
+<div class="pv-c2"></div>
 </div>
-<footer>CSS Backdrop Filter Generator &mdash; Built with love</footer>
-<div class="toast" id="toast">Copied!</div>
+<div class="ol" id="overlay">
+<span>Backdrop Filter</span>
+<small>Adjust filters to see effect</small>
+</div>
+</div>
+</div>
+</div>
+<div class="cd" style="margin-top:1.5rem">
+<div class="ch">💡 Tips</div>
+<div class="cb" style="font-size:.82rem;color:var(--dm);line-height:1.8">
+<p>• Toggle filters on/off with the switch</p>
+<p>• Combine multiple filters for unique effects</p>
+<p>• Use presets as starting points</p>
+<p>• The overlay needs a semi-transparent background to show the effect</p>
+<p>• <code style="background:#0d0d1a;padding:.1rem .4rem;border-radius:4px;font-size:.75rem">backdrop-filter</code> works on elements with transparent/semi-transparent backgrounds</p>
+</div>
+</div>
+</div>
+</div>
+<div class="ft">
+CSS Backdrop Filter Generator &mdash; Built with ❤️ &mdash; No dependencies, pure HTML/CSS/JS
+</div>
+<div class="tt" id="toast"></div>
 <script>
-const FILTERS=[{"name": "blur", "min": 0, "max": 20, "default": 0, "unit": "px", "enabled": true}, {"name": "brightness", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "contrast", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "grayscale", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "saturate", "min": 0, "max": 200, "default": 100, "unit": "%", "enabled": false}, {"name": "sepia", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "hue-rotate", "min": 0, "max": 360, "default": 0, "unit": "deg", "enabled": false}, {"name": "invert", "min": 0, "max": 100, "default": 0, "unit": "%", "enabled": false}, {"name": "opacity", "min": 0, "max": 100, "default": 100, "unit": "%", "enabled": false}];
-const PRESETS=["https://picsum.photos/id/1018/800/600", "https://picsum.photos/id/1015/800/600", "https://picsum.photos/id/1019/800/600", "https://picsum.photos/id/1039/800/600", "https://picsum.photos/id/1043/800/600", "https://picsum.photos/id/1047/800/600", "https://picsum.photos/id/1050/800/600", "https://picsum.photos/id/1069/800/600"];
-function getState(){
-  const s={};
-  FILTERS.forEach(f=>{
-    s[f.name]={
-      enabled:document.getElementById('tog-'+f.name).checked,
-      value:parseInt(document.getElementById('rng-'+f.name).value),
-      unit:f.unit
-    };
-  });
-  return s;
+const F=[
+{id:'blur',name:'Blur',unit:'px',min:0,max:50,step:1,def:0,on:true},
+{id:'brightness',name:'Brightness',unit:'%',min:0,max:300,step:5,def:100,on:false},
+{id:'contrast',name:'Contrast',unit:'%',min:0,max:300,step:5,def:100,on:false},
+{id:'grayscale',name:'Grayscale',unit:'%',min:0,max:100,step:1,def:0,on:false},
+{id:'saturate',name:'Saturate',unit:'%',min:0,max:300,step:5,def:100,on:false},
+{id:'hue-rotate',name:'Hue Rotate',unit:'deg',min:0,max:360,step:1,def:0,on:false},
+{id:'invert',name:'Invert',unit:'%',min:0,max:100,step:1,def:0,on:false},
+{id:'opacity',name:'Opacity',unit:'%',min:0,max:100,step:1,def:100,on:false},
+{id:'sepia',name:'Sepia',unit:'%',min:0,max:100,step:1,def:0,on:false}
+];
+let state={};
+function init(){
+F.forEach(f=>{state[f.id]={on:f.on,val:f.def}});
+renderControls();
+update();
 }
-function updatePreview(){
-  const s=getState();
-  const parts=[];
-  for(const[name,v] of Object.entries(s)){
-    if(v.enabled){
-      parts.push(name+'('+v.value+v.unit+')');
-    }
-  }
-  const val=parts.length?parts.join(' '):'none';
-  const overlay=document.getElementById('overlay');
-  overlay.style.backdropFilter=val;
-  overlay.style.webkitBackdropFilter=val;
-  let code='';
-  if(parts.length){
-    code='backdrop-filter: '+val+';\n';
-    code+='-webkit-backdrop-filter: '+val+';';
-  }else{
-    code='backdrop-filter: none;';
-  }
-  document.getElementById('codeOutput').textContent=code;
+function renderControls(){
+const c=document.getElementById('controls');
+c.innerHTML=F.map(f=>{
+const s=state[f.id];
+return '<div class="fi">'+
+'<label class="tg"><input type="checkbox" '+(s.on?'checked':'')+' onchange="toggleF(\''+f.id+'\',this.checked)"><span class="s"></span></label>'+
+'<div class="fn">'+
+'<div class="fl"><span>'+f.name+'</span><span class="fv" id="v_'+f.id+'">'+s.val+f.unit+'</span></div>'+
+'<input type="range" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" value="'+s.val+'" '+(s.on?'':'disabled')+' oninput="setF(\''+f.id+'\',this.value)">'+
+'</div></div>';
+}).join('');
 }
-function updateFilter(name){
-  const rng=document.getElementById('rng-'+name);
-  const f=FILTERS.find(x=>x.name===name);
-  document.getElementById('val-'+name).textContent=rng.value+f.unit;
-  updatePreview();
+function toggleF(id,on){
+state[id].on=on;
+renderControls();
+update();
 }
-function toggleFilter(name){
-  const tog=document.getElementById('tog-'+name);
-  const card=document.getElementById('card-'+name);
-  if(tog.checked){card.classList.remove('disabled');}
-  else{card.classList.add('disabled');}
-  updatePreview();
+function setF(id,val){
+state[id].val=Number(val);
+document.getElementById('v_'+id).textContent=val+F.find(f=>f.id===id).unit;
+update();
 }
-function selectPreset(i){
-  document.getElementById('previewBg').style.backgroundImage='url('+PRESETS[i]+')';
-  document.getElementById('previewBg').style.backgroundColor='';
-  document.querySelectorAll('.preset-thumb').forEach((t,j)=>{
-    t.classList.toggle('active',j===i);
-  });
+function update(){
+const parts=[];
+F.forEach(f=>{
+const s=state[f.id];
+if(!s.on)return;
+if(f.id==='blur') parts.push('blur('+s.val+'px)');
+else if(f.id==='hue-rotate') parts.push('hue-rotate('+s.val+'deg)');
+else if(f.id==='brightness'||f.id==='contrast'||f.id==='saturate')
+parts.push(f.id+'('+s.val/100+')');
+else parts.push(f.id+'('+(f.id==='opacity'?s.val/100:s.val+'%')+')');
+});
+const val=parts.length?parts.join(' '):'none';
+const ol=document.getElementById('overlay');
+ol.style.backdropFilter=val;
+ol.style.webkitBackdropFilter=val;
+const hasBg=parts.length>0;
+ol.style.background=hasBg?'rgba(255,255,255,0.1)':'rgba(255,255,255,0.05)';
+genCode(val);
 }
-function uploadBg(e){
-  const file=e.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(ev){
-    document.getElementById('previewBg').style.backgroundImage='url('+ev.target.result+')';
-    document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('active'));
-  };
-  reader.readAsDataURL(file);
+function genCode(val){
+const el=document.getElementById('codeOut');
+if(val==='none'){
+el.textContent='.element {\n  /* No filters enabled */\n  backdrop-filter: none;\n  -webkit-backdrop-filter: none;\n}';
+return;
 }
-function setBgColor(c){
-  document.getElementById('previewBg').style.backgroundImage='none';
-  document.getElementById('previewBg').style.backgroundColor=c;
-  document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('active'));
+el.textContent='.element {\n  backdrop-filter: '+val+';\n  -webkit-backdrop-filter: '+val+';\n  background: rgba(255, 255, 255, 0.1);\n}';
 }
 function copyCSS(){
-  const code=document.getElementById('codeOutput').textContent;
-  navigator.clipboard.writeText(code).then(()=>{
-    const t=document.getElementById('toast');
-    t.textContent='Copied!';
-    t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),1500);
-  });
+const t=document.getElementById('codeOut').textContent;
+navigator.clipboard.writeText(t).then(()=>showToast('Copied to clipboard!')).catch(()=>{
+const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast('Copied!');
+});
 }
 function resetAll(){
-  FILTERS.forEach(f=>{
-    document.getElementById('rng-'+f.name).value=f['default'];
-    document.getElementById('val-'+f.name).textContent=f['default']+f.unit;
-    const tog=document.getElementById('tog-'+f.name);
-    tog.checked=f.enabled;
-    const card=document.getElementById('card-'+f.name);
-    if(f.enabled)card.classList.remove('disabled');
-    else card.classList.add('disabled');
-  });
-  selectPreset(0);
-  updatePreview();
+F.forEach(f=>{state[f.id]={on:f.id==='blur',val:f.def}});
+renderControls();update();showToast('Reset to defaults');
 }
-updatePreview();
+function applyPreset(p){
+resetAll();
+const presets={
+glass:{blur:{on:true,val:12},brightness:{on:true,val:110},saturate:{on:true,val:120}},
+blur:{blur:{on:true,val:30}},
+dark:{blur:{on:true,val:8},brightness:{on:true,val:60},contrast:{on:true,val:120}},
+vintage:{blur:{on:true,val:4},sepia:{on:true,val:60},brightness:{on:true,val:90},contrast:{on:true,val:110}},
+bright:{blur:{on:true,val:10},brightness:{on:true,val:150},saturate:{on:true,val:140}}
+};
+const pr=presets[p];
+if(!pr)return;
+Object.keys(pr).forEach(k=>{state[k]=pr[k]});
+renderControls();update();showToast('Preset: '+p);
+}
+function showToast(m){
+const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+setTimeout(()=>t.classList.remove('show'),2000);
+}
+init();
 </script>
-<script src="https://alwingulla.com/88/tag.min.js" data-zone="130647" async data-cfasync="false"></script>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130747" async data-cfasync="false"></script>
 </body>
 </html>
